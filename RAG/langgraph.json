@@ -1,0 +1,9 @@
+{
+  "dependencies": ["."],
+  "env": ".env",
+  "graphs": {
+    "agent": "app.services.rag_pipeline:app"
+  },
+  "python_path": ".",
+  "python_version": "3.11"
+}
