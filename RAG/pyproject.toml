@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-agent"
+version = "0.1.0"
+dependencies = [
+    "langgraph",
+    "langchain"
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "pipeline*", "frontend*"]
