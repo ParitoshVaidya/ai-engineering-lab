@@ -12,6 +12,7 @@ from app.services.llm_service import llm_agent
 from app.services.query_router import classify_input
 from app.services.document_grader import grade_answer
 from app.retrieval.hybrid_retriever import retrieve
+from app.config import get_semantic_cache
 
 
 def generate(state: AgentState):
@@ -77,3 +78,28 @@ def create_pipeline():
 
 # Export the compiled app
 app = create_pipeline()
+
+
+def run_pipeline(question: str, config: dict):
+    """
+    Wraps the LangGraph pipeline with a semantic cache.
+    """
+    cache = get_semantic_cache()
+    
+    # 1. Check Cache
+    cached_result = cache.get(question)
+    if cached_result:
+        return cached_result
+        
+    # 2. Run Pipeline
+    result = app.invoke({
+        "question": question,
+        "retry_count": 0
+    }, config=config)
+    
+    # 3. Store in Cache if valid (is_valid means either rejected or answered correctly)
+    # We only cache if it has an answer and didn't hit an error.
+    if result.get("is_valid") and result.get("answer"):
+        cache.set(question, result)
+        
+    return result

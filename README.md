@@ -10,7 +10,7 @@ A collection of AI applications, agentic workflows, and LLM architectures built 
 A production-ready Retrieval-Augmented Generation (RAG) system with a multi-stage reasoning graph.
 - **Orchestration:** LangGraph
 - **Core Stack:** FastAPI, ChromaDB, Ollama, Streamlit
-- **Key Features:** Input domain guardrails, hybrid retrieval, and hallucination checks.
+- **Key Features:** Domain guardrails, Hybrid Search (Vector + BM25), FlashRank Reranking, and grounding checks.
 
 ---
 

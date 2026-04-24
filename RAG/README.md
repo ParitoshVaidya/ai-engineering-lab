@@ -16,6 +16,7 @@ This project follows a modular architecture separating core services, retrieval 
 │   └── security/           # Guard layers (input_guard)
 ├── pipeline/               # Offline Data Pipeline
 │   ├── ingest.py           # Main ingestion script
+│   ├── chunking.py         # Modular chunking strategies (Recursive, Semantic, Metadata)
 │   └── extractors/         # Document-specific extractors (PDF, etc.)
 ├── frontend/               # Streamlit application
 │   └── app.py
@@ -33,11 +34,19 @@ This project follows a modular architecture separating core services, retrieval 
 | Orchestration | [LangGraph](https://github.com/langchain-ai/langgraph) |
 | Vector Store | [ChromaDB](https://www.trychroma.com/) |
 | LLM Inference | [Ollama](https://ollama.com/) (qwen2.5:7b) |
+| Sparse Search | [BM25](https://github.com/dorianbrown/rank_bm25) |
+| Reranker | [FlashRank](https://github.com/PrithivirajDamodaran/FlashRank) |
 | Frontend | [Streamlit](https://streamlit.io/) |
 
-## Environment Setup
+## Configuration
 
-Optional Step: Set up LangSmith for tracing and observability. Create a `.env` file in the root directory:
+Copy `.env.example` to `.env` and fill in your values.
+
+```bash
+cp .env.example .env
+```
+
+Optional Step: Set up LangSmith for tracing and observability.
 
 ```bash
 # Optional for Tracing and Observability (LangSmith)
@@ -46,52 +55,65 @@ LANGSMITH_API_KEY=your_langsmith_api_key_here
 LANGSMITH_PROJECT='Project Name'
 ```
 
-## Getting Started
+# Getting Started
 
-### Setup
-It is recommended to use a virtual environment to manage dependencies:
+Choose one of the following paths:
+
+## Quick Start (Cloud - Easiest)
+
+No local model setup required.
+
 ```bash
-# Create a virtual environment
-python3 -m venv venv
+# 1. Set your API Key
+export GOOGLE_API_KEY=your_key_here
 
-# Activate it (macOS/Linux)
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
+# 2. Launch
+make docker  # Or 'make run'
 ```
 
-### Ollama Models
-Ensure you have Ollama installed and pull the required models:
+---
+
+## Option B: Docker (Local Models)
+
+Run locally but in containers.
+
 ```bash
-ollama pull qwen2.5:7b
-ollama pull nomic-embed-text
+# 1. Pull models
+make models
+
+# 2. Launch
+make docker
 ```
 
-### Ingestion
-Place your PDFs in `data/` and run the ingestion pipeline:
+---
+
+## Option C: Manual Setup (No Docker)
+
+### 1. Environment Setup
+```bash
+make setup
+make models
+```
+
+### 2. Ingestion
+Place PDFs in `data/` and index them:
 ```bash
 python pipeline/ingest.py
 ```
 
-### Running the App
-You can run the Streamlit frontend:
+### 3. Run
 ```bash
-streamlit run frontend/app.py
-```
-
-Or start the FastAPI backend:
-```bash
-python app/main.py
+make run
 ```
 
 ## Architecture
 
 The system uses a multi-stage reasoning graph:
 1. **Input Guard:** Validates if the query is within the taxation domain.
-2. **Hybrid Retrieval:** Fetches relevant snippets from ChromaDB.
-3. **Generation:** Synthesizes an answer using the retrieved context.
-4. **Output Guard:** Validates the answer for hallucinations and grounding.
+2. **Hybrid Retrieval:** Combined Vector (Dense) and BM25 (Sparse) search for maximum recall.
+3. **Reranking:** High-precision re-ordering using FlashRank (TinyBERT cross-encoder).
+4. **Generation:** Synthesizes an answer using the top-ranked context.
+5. **Output Guard:** Validates the answer for hallucinations and grounding.
 
 ## API Endpoints
 

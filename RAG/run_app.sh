@@ -34,4 +34,4 @@ ollama pull nomic-embed-text
 
 # --- 6. Launch App ---
 echo "🏁 Launching Streamlit..."
-"$VENV_NAME/bin/python3" -m streamlit run src/ui/app.py
+"$VENV_NAME/bin/python3" -m streamlit run frontend/streamlit_app.py

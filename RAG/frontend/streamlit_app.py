@@ -14,8 +14,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 st.set_page_config(page_title="RAG Agent", page_icon="🤖")
 
-st.title("🤖 Production RAG System")
-st.markdown("🚀 **Enterprise-Grade RAG with Modular Architecture**")
+st.title("🤖 RAG System")
+st.markdown("🚀 **Modular RAG System Architecture**")
 
 # Manage thread_id in session state
 if "thread_id" not in st.session_state:
@@ -23,15 +23,17 @@ if "thread_id" not in st.session_state:
 
 @st.cache_resource
 def get_agent():
-    try:
-        # Updated import path
-        from app.services.rag_pipeline import app
-        return app
-    except Exception as e:
-        st.error(f"Initialization Error: {e}")
-        return None
+    """Initializes and caches the RAG agent pipeline."""
+    # Updated import path
+    from app.services.rag_pipeline import app, run_pipeline
+    return app, run_pipeline
 
-agent_app = get_agent()
+try:
+    agent_app, run_pipeline = get_agent()
+except Exception as e:
+    st.error(f"Initialization Error: {e}")
+    agent_app = None
+
 
 # Chat history
 if "messages" not in st.session_state:
@@ -42,7 +44,7 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-if prompt := st.chat_input("Ask a question about your documents..."):
+if prompt := st.chat_input("Ask a question about your documents...", key="chat_input"):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
@@ -51,10 +53,7 @@ if prompt := st.chat_input("Ask a question about your documents..."):
         with st.spinner("🤖 Processing..."):
             config = {"configurable": {"thread_id": st.session_state.thread_id}}
             
-            result = agent_app.invoke({
-                "question": prompt,
-                "retry_count": 0 
-            }, config=config)
+            result = run_pipeline(prompt, config=config)
             
             ans = result.get("answer", "No answer found.")
             st.session_state.messages.append({"role": "assistant", "content": ans})

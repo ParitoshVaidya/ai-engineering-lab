@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.services.rag_pipeline import app as rag_app
+from app.services.rag_pipeline import run_pipeline
 from pydantic import BaseModel
 
 router = APIRouter()
@@ -15,5 +15,5 @@ class QueryResponse(BaseModel):
 async def query_rag(request: QueryRequest):
     """Executes a RAG query through the LangGraph pipeline."""
     config = {"configurable": {"thread_id": request.thread_id}}
-    state = await rag_app.ainvoke({"question": request.question}, config=config)
+    state = run_pipeline(request.question, config=config)
     return {"answer": state.get("answer", "No answer generated.")}

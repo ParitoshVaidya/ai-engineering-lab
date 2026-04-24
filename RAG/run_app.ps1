@@ -33,4 +33,4 @@ ollama pull nomic-embed-text
 
 # --- 6. Launch App ---
 Write-Host "🏁 Launching Streamlit..." -ForegroundColor Green
-python -m streamlit run src/ui/app.py
+python -m streamlit run frontend/streamlit_app.py
