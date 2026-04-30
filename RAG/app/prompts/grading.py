@@ -14,6 +14,7 @@ CRITERIA:
 
 RULE: Answer with exactly one word: VALID or INVALID.
 
+CONTEXT: {context}
 QUESTION: {question}
 ASSISTANT'S ANSWER: {answer}
 

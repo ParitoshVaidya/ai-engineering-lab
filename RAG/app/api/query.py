@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from app.schemas.state import AgentState
 from app.services.rag_pipeline import run_pipeline
 from pydantic import BaseModel
 

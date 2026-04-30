@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Environments
+venv/
+.venv/
+ENV/
+env/
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Project Exclusions (Global)
+**/chroma_db/
+**/data/*.pdf
+**/.env
+**/.env.*
+**/*.log
+**/scratch/
+**/.streamlit/
+**/.langgraph_api/
+**/path/
+**/commands.txt
+
+# Agentic / AI
+.agents/

@@ -6,20 +6,18 @@ This project follows a modular architecture separating core services, retrieval 
 
 ```text
 ├── app/
-│   ├── main.py             # FastAPI entry point & route definitions
-│   ├── config.py           # Consolidated configuration & DI factories
-│   ├── models.py           # Pydantic schemas & LangGraph state types
-│   ├── routes/             # API layer (query, health)
-│   ├── services/           # Core business logic (rag_pipeline, query_router)
-│   ├── retrieval/          # Search & Ranking (hybrid_retriever)
+│   ├── api/                # API layer (FastAPI routes)
+│   ├── core/               # App configuration & DI (settings, dependencies)
+│   ├── interfaces/         # Abstract Base Classes (DIP)
+│   ├── infrastructure/     # Concrete implementations (DBs, LLMs)
+│   ├── schemas/            # Data models & LangGraph state
+│   ├── services/           # Core business logic (rag_pipeline)
+│   ├── retrieval/          # Search & Ranking orchestration
 │   ├── prompts/            # Prompt management (templates, grading)
-│   └── security/           # Guard layers (input_guard)
+│   ├── security/           # Guard layers (input_guard)
+│   └── main.py             # FastAPI entry point
 ├── pipeline/               # Offline Data Pipeline
-│   ├── ingest.py           # Main ingestion script
-│   ├── chunking.py         # Modular chunking strategies (Recursive, Semantic, Metadata)
-│   └── extractors/         # Document-specific extractors (PDF, etc.)
 ├── frontend/               # Streamlit application
-│   └── app.py
 ├── data/                   # Source documents directory
 ├── langgraph.json          # LangGraph Studio configuration
 ├── requirements.txt        # Project dependencies
@@ -32,10 +30,10 @@ This project follows a modular architecture separating core services, retrieval 
 |---|---|
 | API Framework | [FastAPI](https://fastapi.tiangolo.com/) |
 | Orchestration | [LangGraph](https://github.com/langchain-ai/langgraph) |
-| Vector Store | [ChromaDB](https://www.trychroma.com/) |
-| LLM Inference | [Ollama](https://ollama.com/) (qwen2.5:7b) |
-| Sparse Search | [BM25](https://github.com/dorianbrown/rank_bm25) |
-| Reranker | [FlashRank](https://github.com/PrithivirajDamodaran/FlashRank) |
+| Vector Store | [ChromaDB](https://www.trychroma.com/), [Pinecone](https://www.pinecone.io/), or [Weaviate](https://weaviate.io/) |
+| LLM Inference | [Ollama](https://ollama.com/) (gemma4:latest) |
+| Sparse Search | [BM25](https://github.com/dorianbrown/rank_bm25) (Chroma only) |
+| Reranker | [FlashRank](https://github.com/PrithivirajDamodaran/FlashRank) (Chroma only) |
 | Frontend | [Streamlit](https://streamlit.io/) |
 
 ## Configuration
@@ -46,7 +44,33 @@ Copy `.env.example` to `.env` and fill in your values.
 cp .env.example .env
 ```
 
-Optional Step: Set up LangSmith for tracing and observability.
+### Vector Store Selection
+The system defaults to **ChromaDB** (local). To use **Pinecone**, update your `.env`:
+
+```env
+VECTOR_STORE_TYPE=pinecone
+PINECONE_API_KEY=your_key
+PINECONE_INDEX_NAME=your_index
+PINECONE_ENV=your_pinecone_env
+```
+
+*To use Pinecone Serverless Hybrid Search (Requires `dotproduct` metric):*
+```env
+VECTOR_STORE_TYPE=pinecone-hybrid
+```
+
+To use **Weaviate** (Cloud or Local):
+
+```env
+VECTOR_STORE_TYPE=weaviate
+WEAVIATE_URL=https://your-sandbox.weaviate.cloud
+WEAVIATE_API_KEY=your_key
+WEAVIATE_INDEX_NAME=Document
+```
+
+*Note: When using Pinecone, the system switches to `semantic_retriever.py` (direct vector similarity). When using Weaviate, the system automatically enables native server-side Hybrid Search in `semantic_retriever.py`.*
+
+### Optional Step: Set up LangSmith for tracing and observability.
 
 ```bash
 # Optional for Tracing and Observability (LangSmith)
@@ -93,17 +117,29 @@ make docker
 ```bash
 make setup
 make models
+make check
 ```
 
 ### 2. Ingestion
-Place PDFs in `data/` and index them:
+Place PDFs in `data/` and index them. The command automatically uses your `VECTOR_STORE_TYPE` from `.env` through the centralized VectorRepository:
 ```bash
-python pipeline/ingest.py
+make ingest
+```
+
+#### Chunking Strategies
+You can specify the chunking strategy using the `STRATEGY` variable (choices: `recursive`, `semantic`, `metadata`):
+```bash
+make ingest STRATEGY=semantic
 ```
 
 ### 3. Run
+Launch the frontend (Streamlit):
 ```bash
 make run
+```
+Launch the backend (FastAPI):
+```bash
+make run-api
 ```
 
 ## Architecture

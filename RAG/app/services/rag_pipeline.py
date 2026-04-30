@@ -5,14 +5,13 @@ Core orchestration for the RAG agent using LangGraph.
 """
 
 from langgraph.graph import StateGraph, END
-from app.models import AgentState
-from app.config import get_checkpointer
+from app.schemas.state import AgentState
+from app.core.dependencies import get_checkpointer, get_semantic_cache
 from app.prompts.templates import AGENT_SYSTEM_PROMPT, FALLBACK_ERROR_MESSAGE
 from app.services.llm_service import llm_agent
 from app.services.query_router import classify_input
 from app.services.document_grader import grade_answer
-from app.retrieval.hybrid_retriever import retrieve
-from app.config import get_semantic_cache
+from app.retrieval.semantic_retriever import retrieve
 
 
 def generate(state: AgentState):

@@ -4,9 +4,8 @@ query_router.py
 Logic for routing and classifying user queries.
 """
 
-from app.models import AgentState
-from app.config import ALLOWED_DOMAINS, REJECTION_MESSAGE
-from app.prompts.templates import CLASSIFIER_SYSTEM_PROMPT
+from app.schemas.state import AgentState
+from app.core.settings import settings
 from app.services.llm_service import llm_router
 
 
@@ -14,19 +13,16 @@ def classify_input(state: AgentState):
     """Input Guardrail: Classifies if the question is in-scope (GST/Tax)."""
     print(f"--- CHECKING RELEVANCE: {state['question']} ---")
     
-    formatted_domains = "\n".join([f"- {d}" for d in ALLOWED_DOMAINS])
-    prompt = CLASSIFIER_SYSTEM_PROMPT.format(
-        domains=formatted_domains,
-        question=state['question']
-    )
+    domains_str = ", ".join(settings.allowed_domains)
+    prompt = f"Is this question about {domains_str}? Question: {state['question']}. Answer YES or NO."
     
-    response = llm_router(prompt)
+    response = llm_router(prompt).strip().upper()
     
-    # Check for rejection digit '0'
-    if "0" in response:
+    # Check for rejection
+    if "YES" not in response:
         print(f"--- ALERT: Question is OUT OF SCOPE (Model output: {response}). Rejecting. ---")
         return {
-            "answer": REJECTION_MESSAGE,
+            "answer": settings.rejection_message,
             "is_valid": True 
         }
     

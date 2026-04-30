@@ -1,77 +1,49 @@
 """
 ingest.py
 ---------
-Offline Data Pipeline for document ingestion.
+Unified data pipeline for ingesting documents into the vector database.
+Uses the centralized VectorRepository to abstract the underlying database.
 """
 
 import os
 import sys
-import shutil
-import glob
 import argparse
-from langchain_community.document_loaders import PyPDFLoader
 
 # Add root directory to python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.config import get_embeddings, get_vector_store, DB_DIR
-from chunking import get_splitter
+from app.services.vector_repo import VectorRepository
+from pipeline.utils import load_and_chunk_pdfs
+from app.core.settings import settings
 
 
-def ingest_directory(directory_path: str, strategy: str = "recursive"):
-    print(f"Initializing embeddings for strategy: {strategy}...")
-    embeddings = get_embeddings()
-
-    if os.path.exists(DB_DIR):
-        print(f"Clearing existing database at {DB_DIR}...")
-        shutil.rmtree(DB_DIR)
-
-    pdf_files = glob.glob(os.path.join(directory_path, "*.pdf"))
-    if not pdf_files:
-        print(f"No PDFs found in {directory_path}.")
+def ingest(directory_path: str, strategy: str = "recursive"):
+    all_docs = load_and_chunk_pdfs(directory_path, strategy)
+    
+    if not all_docs:
         return
 
-    all_docs = []
-    text_splitter = get_splitter(strategy, embeddings)
+    # Initialize the repository
+    repo = VectorRepository()
+    
+    # Identify unique sources to clean up before adding
+    unique_sources = list(set([doc.metadata.get("source") for doc in all_docs if doc.metadata.get("source")]))
+    
+    for source in unique_sources:
+        repo.delete_by_source(source)
 
-    for pdf in pdf_files:
-        print(f"Loading {os.path.basename(pdf)}...")
-        loader = PyPDFLoader(pdf)
-        documents = loader.load()
-
-        # Split documents
-        docs = text_splitter.split_documents(documents)
-
-        # Post-processing for 'metadata' strategy
-        if strategy == "metadata":
-            for doc in docs:
-                doc.metadata["doc_name"] = os.path.basename(pdf)
-                # Add a 'context' field to page_content if desired
-                # doc.page_content = f"Source: {doc.metadata['doc_name']} | {doc.page_content}"
-
-        all_docs.extend(docs)
-
-    print(f"Persisting {len(all_docs)} total chunks to Vector Store...")
-    vectorstore = get_vector_store()
-    vectorstore.add_documents(documents=all_docs)
-    print("Ingestion complete!")
+    # Persist the new chunks
+    repo.add_documents(all_docs)
+    
+    print(f"Ingestion complete for {repo.db_type}!")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description="Ingest documents into the RAG system."
-    )
-    parser.add_argument(
-        "--strategy",
-        type=str,
-        default="recursive",
-        choices=["recursive", "semantic", "metadata"],
-        help="Chunking strategy to use (default: recursive)",
-    )
+    parser = argparse.ArgumentParser(description="Ingest documents into the configured Vector DB.")
+    parser.add_argument("--strategy", type=str, default="recursive", choices=["recursive", "semantic", "metadata"])
     args = parser.parse_args()
 
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    root_dir = os.path.dirname(current_dir)
+    root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     data_dir = os.path.join(root_dir, "data")
 
-    ingest_directory(data_dir, strategy=args.strategy)
+    ingest(data_dir, strategy=args.strategy)

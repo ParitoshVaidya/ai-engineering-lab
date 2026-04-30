@@ -30,7 +30,7 @@ app.add_middleware(
 )
 
 # Include Routes
-app.include_router(query.router, prefix="/api", tags=["Query"])
+app.include_router(query.router, prefix="/api", tags=["RAG"])
 app.include_router(health.router, prefix="/api", tags=["Health"])
 
 if __name__ == "__main__":

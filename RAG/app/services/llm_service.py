@@ -4,11 +4,13 @@ llm_service.py
 Service layer for LLM interactions.
 """
 
-from app.config import get_agent_llm, get_router_llm
+from app.core.dependencies import DependencyContainer
 
-# Singleton model instances
-_llm_agent = get_agent_llm()
-_llm_router = get_router_llm()
+# Initialize LLMs via the new Dependency Injection Container
+_provider = DependencyContainer.get_llm_provider()
+
+_llm_agent = _provider.get_agent_llm()
+_llm_router = _provider.get_router_llm()
 
 
 def llm_agent(prompt: str) -> str:
