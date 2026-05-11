@@ -58,6 +58,9 @@ def get_semantic_cache():
         _semantic_cache = SemanticCache(embeddings_model=llm_provider.get_embeddings())
     return _semantic_cache
 
+def get_embeddings():
+    return DependencyContainer.get_llm_provider().get_embeddings()
+
 def get_checkpointer():
     if settings.checkpointer_type == "memory":
         return MemorySaver()

@@ -7,6 +7,7 @@ help:
 	@echo "  make setup    - Install local dependencies"
 	@echo "  make check    - Health-check environment and models"
 	@echo "  make ingest   - Run data ingestion pipeline"
+	@echo "  make evaluate - Run Ragas evaluation"
 	@echo "  make models   - Pull required Ollama models"
 	@echo "  make clean    - Remove __pycache__ and venv"
 
@@ -39,6 +40,9 @@ run-api:
 
 docker:
 	docker compose up --build
+
+evaluate:
+	export PYTHONPATH=$PYTHONPATH:$(pwd) && ./venv/bin/python3 app/evaluation/eval_ragas.py
 
 clean:
 	rm -rf venv

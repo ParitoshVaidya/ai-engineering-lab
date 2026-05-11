@@ -8,7 +8,7 @@ import os
 import glob
 from langchain_community.document_loaders import PyPDFLoader
 from pipeline.chunking import get_splitter
-from app.config import get_embeddings
+from app.core.dependencies import get_embeddings
 
 from tqdm import tqdm
 

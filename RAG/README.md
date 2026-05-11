@@ -142,14 +142,57 @@ Launch the backend (FastAPI):
 make run-api
 ```
 
+## Evaluation
+
+The system uses [Ragas](https://ragas.io/) for evaluating the RAG pipeline. It measures:
+- **Faithfulness:** Is the answer grounded in the retrieved context?
+- **Answer Relevancy:** How relevant is the answer to the question?
+- **Context Precision:** Is the retrieved context relevant to the question?
+- **Context Recall:** Does the retrieved context cover all parts of the ground truth?
+
+To run the evaluation:
+```bash
+make evaluate
+```
+Results are saved to `app/evaluation/eval_results.csv`.
+
+## Production Readiness
+
+This system is designed with production patterns:
+- **Modular Design:** Decoupled interfaces for Vector Stores and LLMs (Dependency Inversion).
+- **Hybrid Search:** Combines semantic (Pinecone/Chroma) with keyword search (BM25).
+- **Reranking:** Integrated FlashRank for high-precision retrieval.
+- **Guardrails:** Input and Output validation to prevent hallucinations and prompt injection.
+- **Observability:** Native support for LangSmith tracing.
+- **Scalability:** Pluggable support for Pinecone and Weaviate cloud providers.
+- **Automated Evaluation:** Continuous testing using Ragas.
+
 ## Architecture
 
-The system uses a multi-stage reasoning graph:
-1. **Input Guard:** Validates if the query is within the taxation domain.
+The system implements a **multi-stage reasoning graph** orchestrated by LangGraph:
+
+```mermaid
+graph TD
+    A[User Query] --> B[Input Guardrail]
+    B -- In-Scope --> C[Semantic Cache]
+    B -- Out-of-Scope --> K[Rejection Message]
+    C -- Miss --> D[Hybrid Retrieval]
+    C -- Hit --> L[Cached Response]
+    D --> E[FlashRank Reranking]
+    E --> F[Agentic reasoning]
+    F --> G[Generation]
+    G --> H[Output Guardrail]
+    H -- Grounded --> I[Final Answer]
+    H -- Hallucination --> J[Retry/Rewrite]
+```
+
+### Components
+1. **Input Guard:** Validates if the query is within the taxation domain using Pydantic schemas.
 2. **Hybrid Retrieval:** Combined Vector (Dense) and BM25 (Sparse) search for maximum recall.
 3. **Reranking:** High-precision re-ordering using FlashRank (TinyBERT cross-encoder).
-4. **Generation:** Synthesizes an answer using the top-ranked context.
-5. **Output Guard:** Validates the answer for hallucinations and grounding.
+4. **Agentic Logic:** LangGraph state machine handles complex query decomposition.
+5. **Generation:** Synthesizes an answer using the top-ranked context.
+6. **Output Guard:** Validates the answer for hallucinations and grounding before delivery.
 
 ## API Endpoints
 

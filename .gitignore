@@ -31,3 +31,5 @@ env/
 
 # Agentic / AI
 .agents/
+graphify-out/
+raw/

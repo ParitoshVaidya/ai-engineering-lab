@@ -12,13 +12,15 @@ from langchain_core.documents import Document
 from app.core.dependencies import DependencyContainer
 from app.infrastructure.vector_stores.chroma import DB_DIR
 
+from app.core.settings import settings
+
 class VectorRepository:
     def __init__(self):
         self.llm_provider = DependencyContainer.get_llm_provider()
         self.embeddings = self.llm_provider.get_embeddings()
         self.vector_provider = DependencyContainer.get_vector_provider()
         
-        self.db_type = os.environ.get("VECTOR_STORE_TYPE", "chroma").lower()
+        self.db_type = settings.vector_store_type.lower()
         self.vectorstore = self.vector_provider.get_vectorstore(self.embeddings)
         
         # For hybrid retrievers that don't use standard VectorStore add/delete
