@@ -1,24 +1,29 @@
-# AI Engineering Lab
+# AI Engineering Systems
 
-A collection of AI applications, agentic workflows, and LLM architectures built using modern AI frameworks. This repository focuses on turning concepts into practical, scalable AI systems.
+A collection of production-ready AI applications and agentic workflows.
+Each project is structured for review, configuration, and local execution.
 
 ---
 
 ## Projects
 
-### [Modular RAG System Architecture](./RAG)
-A production-ready Retrieval-Augmented Generation (RAG) system with a multi-stage reasoning graph.
+### [Modular RAG System](./RAG)
+
+Retrieval-Augmented Generation for GST and Indian taxation, orchestrated with LangGraph.
+
 - **Orchestration:** LangGraph
-- **Core Stack:** FastAPI, ChromaDB, Ollama, Streamlit
-- **Key Features:** Domain guardrails, Hybrid Search (Vector + BM25), FlashRank Reranking, and grounding checks.
+- **Stack:** FastAPI, Streamlit, ChromaDB, Gemini or Ollama
+- **Capabilities:** Domain and injection guardrails, semantic or hybrid retrieval, FlashRank reranking, groundedness checks
+
+Setup instructions: [`RAG/README.md`](./RAG/README.md).
 
 ---
 
 ## Tech Stack
 
 - **Frameworks:** [LangChain](https://www.langchain.com/), [LangGraph](https://github.com/langchain-ai/langgraph), [FastAPI](https://fastapi.tiangolo.com/)
-- **Models:** Support for Local LLMs using Ollama
-- **Vector Stores:** ChromaDB
+- **Models:** Gemini (cloud) or Ollama (local)
+- **Vector stores:** ChromaDB; optional Pinecone and Weaviate
 - **Observability:** LangSmith
 
 ---
@@ -27,9 +32,12 @@ A production-ready Retrieval-Augmented Generation (RAG) system with a multi-stag
 
 ```text
 .
-├── RAG/                    # Modular RAG System
-│   ├── app/                # Backend API & Logic
-│   ├── pipeline/           # Data Ingestion
-│   └── frontend/           # Streamlit UI
-└── ...                     # More Agentic workflows coming soon
+├── RAG/                    # Modular RAG system
+│   ├── agents/             # LangGraph nodes
+│   ├── tools/              # Retrieval and cache tools
+│   ├── workflows/          # Graph definition and run_flow()
+│   ├── api/                # FastAPI service
+│   ├── ui/                 # Streamlit application
+│   └── ingestion/          # Document indexing pipeline
+└── ...
 ```

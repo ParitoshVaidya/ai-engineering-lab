@@ -1,15 +1,68 @@
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "rag-agent"
 version = "0.1.0"
+description = "Modular RAG system for GST and Indian taxation, orchestrated with LangGraph"
+readme = "README.md"
+requires-python = ">=3.11"
 dependencies = [
-    "langgraph",
-    "langchain"
+    "langchain==1.2.15",
+    "langchain-classic==1.0.4",
+    "langchain-ollama==1.1.0",
+    "langchain-chroma==1.1.0",
+    "langchain-text-splitters==1.1.2",
+    "langchain-community==0.4.1",
+    "langgraph>=1.1.9",
+    "langgraph-checkpoint>=4.0.2",
+    "streamlit==1.51.0",
+    "python-dotenv==1.2.2",
+    "pypdf==6.10.2",
+    "fastapi==0.136.1",
+    "uvicorn==0.46.0",
+    "langchain-experimental==0.4.1",
+    "rank_bm25==0.2.2",
+    "flashrank==0.2.10",
+    "langchain-google-genai==4.2.2",
+    "pinecone-client>=5.0.1",
+    "langchain-pinecone>=0.2.0",
+    "scikit-learn==1.6.1",
+    "tqdm>=4.66.0",
+    "weaviate-client>=4.9.0",
+    "langchain-weaviate>=0.0.3",
+    "pinecone-text>=0.8.0",
+    "pydantic-settings>=2.0.0",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ragas==0.2.14",
+    "datasets==3.2.0",
+    "pandas==2.2.3",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
 ]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["app*", "pipeline*", "frontend*"]
+include = [
+    "agents*",
+    "api*",
+    "config*",
+    "evaluation*",
+    "ingestion*",
+    "llm*",
+    "prompts*",
+    "tools*",
+    "ui*",
+    "vectorstores*",
+    "workflows*",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "strict"
+pythonpath = ["."]
+testpaths = ["tests"]

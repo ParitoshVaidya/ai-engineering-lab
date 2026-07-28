@@ -24,6 +24,7 @@ env/
 **/.env.*
 **/*.log
 **/scratch/
+**/eval_results.csv
 **/.streamlit/
 **/.langgraph_api/
 **/path/

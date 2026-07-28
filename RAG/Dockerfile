@@ -8,12 +8,22 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install runtime dependencies from pyproject.toml
+COPY pyproject.toml README.md ./
+COPY agents ./agents
+COPY api ./api
+COPY config ./config
+COPY ingestion ./ingestion
+COPY llm ./llm
+COPY prompts ./prompts
+COPY tools ./tools
+COPY ui ./ui
+COPY vectorstores ./vectorstores
+COPY workflows ./workflows
+COPY main.py ./
 
-# Copy the rest of the application
-COPY . .
+RUN pip install --no-cache-dir -U pip \
+    && pip install --no-cache-dir .
 
 # Default environment variables
 ENV PYTHONPATH=/app
@@ -23,4 +33,4 @@ ENV OLLAMA_BASE_URL=http://host.docker.internal:11434
 EXPOSE 8000 8501
 
 # Command is overridden in docker-compose
-CMD ["python", "app/main.py"]
+CMD ["uvicorn", "api.app:app", "--host", "0.0.0.0", "--port", "8000"]

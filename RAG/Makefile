@@ -1,48 +1,57 @@
-.PHONY: run docker setup clean models ingest check
+.PHONY: help run run-api cli docker setup clean models ingest check evaluate test smoke
 
 help:
 	@echo "RAG System Commands:"
-	@echo "  make run      - Run locally (requires venv)"
-	@echo "  make docker   - Run using Docker Compose"
-	@echo "  make setup    - Install local dependencies"
-	@echo "  make check    - Health-check environment and models"
-	@echo "  make ingest   - Run data ingestion pipeline"
+	@echo "  make setup    - Create venv and install project with dev extras"
+	@echo "  make check    - Validate runtime readiness"
+	@echo "  make smoke    - Run end-to-end verification query"
+	@echo "  make run      - Streamlit UI"
+	@echo "  make run-api  - FastAPI server"
+	@echo "  make cli Q='What is GST?' - CLI question"
+	@echo "  make ingest   - Index PDFs from data/"
 	@echo "  make evaluate - Run Ragas evaluation"
-	@echo "  make models   - Pull required Ollama models"
-	@echo "  make clean    - Remove __pycache__ and venv"
+	@echo "  make test     - Run automated tests"
+	@echo "  make models   - Pull local Ollama models"
+	@echo "  make docker   - Run with Docker Compose"
+	@echo "  make clean    - Remove venv and caches"
 
 setup:
 	python3 -m venv venv
-	./venv/bin/pip install -r requirements.txt
+	./venv/bin/pip install -U pip
+	./venv/bin/pip install -e ".[dev]"
 
 check:
-	@echo "--- Checking Environment ---"
-	@if [ ! -d "venv" ]; then echo "❌ venv missing. Run 'make setup'."; else echo "✅ venv found."; fi
-	@if ! command -v ollama &> /dev/null; then echo "❌ Ollama missing."; else echo "✅ Ollama installed."; fi
-	@if ollama list | grep -q "gemma4:latest"; then echo "✅ gemma4:latest model found."; else echo "❌ gemma4:latest missing. Run 'make models'."; fi
-	@if ollama list | grep -q "nomic-embed-text"; then echo "✅ nomic-embed-text model found."; else echo "❌ nomic-embed-text missing. Run 'make models'."; fi
+	./venv/bin/python3 scripts/check_setup.py
 
+smoke:
+	./venv/bin/python3 scripts/smoke_test.py
 
 STRATEGY ?= recursive
 
 ingest:
-	./venv/bin/python3 pipeline/ingest.py --strategy $(STRATEGY)
+	./venv/bin/python3 -m ingestion.main --strategy $(STRATEGY)
 
 models:
 	ollama pull gemma4:latest
 	ollama pull nomic-embed-text
 
 run:
-	./venv/bin/streamlit run frontend/streamlit_app.py
+	./venv/bin/streamlit run ui/app.py
 
 run-api:
-	./venv/bin/python3 app/main.py
+	./venv/bin/uvicorn api.app:app --host 0.0.0.0 --port 8000 --reload
+
+cli:
+	./venv/bin/python3 main.py "$(Q)"
 
 docker:
 	docker compose up --build
 
 evaluate:
-	export PYTHONPATH=$PYTHONPATH:$(pwd) && ./venv/bin/python3 app/evaluation/eval_ragas.py
+	./venv/bin/python3 -m evaluation.eval_ragas
+
+test:
+	./venv/bin/python3 -m pytest
 
 clean:
 	rm -rf venv

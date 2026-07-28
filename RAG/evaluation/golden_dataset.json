@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What is an intra-state supply under GST?",
+    "ground_truth": "An intra-state supply is one where the location of the supplier and the place of supply are in the same State or the same Union territory."
+  },
+  {
+    "question": "Which taxes make up GST in India?",
+    "ground_truth": "GST is made up of Central GST (CGST), State GST (SGST) and Integrated GST (IGST)."
+  },
+  {
+    "question": "How are imports of goods treated under GST?",
+    "ground_truth": "Goods imported into India are treated as an inter-state supply."
+  },
+  {
+    "question": "What does zero-rated supply mean?",
+    "ground_truth": "Zero-rated supply means the export of goods or services, or the supply of goods or services to a Special Economic Zone developer or unit."
+  },
+  {
+    "question": "Is a supply to an SEZ developer an intra-state supply?",
+    "ground_truth": "No. Intra-state supply excludes supply to or by a Special Economic Zone developer or unit."
+  }
+]
